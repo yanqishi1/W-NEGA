@@ -1,0 +1,20 @@
+# Django
+Django>=4.2.27
+djangorestframework>=3.14
+django-cors-headers>=4.3
+
+# Database
+psycopg2-binary>=2.9
+
+# Environment variables
+python-dotenv>=1.0
+
+# HTTP requests
+requests>=2.31
+
+# Audio processing (optional for production TTS integration)
+pydub>=0.25
+
+# ASGI server
+uvicorn>=0.27
+gunicorn>=21.2

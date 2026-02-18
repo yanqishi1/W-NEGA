@@ -1,0 +1,9 @@
+.idea
+.env.example
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.sqlite3

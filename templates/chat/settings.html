@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="settings-screen page">
+    <div class="history-header">
+        <a href="/chat/" class="back-btn">&lt;</a>
+        <h1 class="history-title">Settings</h1>
+        <div class="user-icon">U</div>
+    </div>
+
+    <div class="settings-content">
+        <!-- Left Column -->
+        <div class="settings-section">
+            <h2 class="settings-title">Settings</h2>
+
+            <!-- Profile Section -->
+            <div>
+                <h3 class="section-title">Profile</h3>
+                <div class="settings-card">
+                    <p class="settings-label" style="font-weight: 600;">Username</p>
+                    <p class="settings-value">Username</p>
+                    <p class="settings-label" style="color: var(--color-text-secondary);">user@example.com</p>
+                </div>
+            </div>
+
+            <!-- Voice Settings -->
+            <div>
+                <h3 class="section-title">Voice Settings</h3>
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <span class="settings-label">Preferred Voice</span>
+                        <span class="settings-value">West Coast Male</span>
+                    </div>
+                    <div class="settings-row">
+                        <span class="settings-label">Speech Speed</span>
+                        <span class="settings-value">Normal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="settings-section">
+            <!-- Data & Privacy -->
+            <div>
+                <h3 class="section-title">Data & Privacy</h3>
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <span class="settings-label">Export Data</span>
+                        <span class="settings-arrow">&gt;</span>
+                    </div>
+                    <div class="settings-row">
+                        <span class="settings-label">Clear History</span>
+                        <span class="settings-arrow">&gt;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About -->
+            <div>
+                <h3 class="section-title">About</h3>
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <span class="settings-label">Version</span>
+                        <span class="settings-value" style="color: var(--color-text-secondary);">1.0.0</span>
+                    </div>
+                    <div class="settings-row">
+                        <span class="settings-label">Terms & Privacy</span>
+                        <span class="settings-arrow">&gt;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logout -->
+            <button class="logout-btn">Logout</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/settings.js' %}"></script>
+{% endblock %}

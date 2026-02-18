@@ -1,0 +1,751 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+<div class="nega-tv-screen" id="tvScreen">
+    <!-- 导航按钮 -->
+    <a href="{% url 'history' %}" class="nav-trigger nav-trigger-left" title="历史记录">&#x23ED;</a>
+    <a href="{% url 'settings' %}" class="nav-trigger nav-trigger-right" title="设置">&#x2699;</a>
+    
+    <!-- 顶部 NEGA 标题 -->
+    <header class="nega-header" id="negaHeader">
+        <h1 class="nega-title">
+            <span class="logo-letter">W</span><span class="logo-letter">-</span><span class="logo-letter">N</span><span class="logo-letter">E</span><span class="logo-letter">G</span><span class="logo-letter">A</span>
+        </h1>
+    </header>
+    
+    <!-- 中央语音可视化区域 -->
+    <main class="nega-main" id="negaMain">
+        <div class="nega-voice-visualizer" id="voiceVisualizerContainer">
+            <canvas id="voiceCanvas"></canvas>
+            
+            <!-- 状态指示器 -->
+            <div class="voice-status" id="voiceStatus">
+                <span class="status-text">按空格键开始说话</span>
+                <span class="loading-indicator hidden">处理中...</span>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 底部双语标语 -->
+    <footer class="nega-footer" id="negaFooter">
+        <div class="nega-tagline">
+            <p class="nega-tagline-en">
+                I am NEGA <span class="nega-highlight">N</span>ative <span class="nega-highlight">E</span>nglish <span class="nega-highlight">G</span>rammar <span class="nega-highlight">A</span>ssistant
+            </p>
+            <p class="nega-tagline-cn">我是NEGA 地道英语语法助手</p>
+        </div>
+    </footer>
+</div>
+
+<!-- 隐藏的错误提示 -->
+<div class="error-toast" id="errorToast"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/voiceChat.js' %}"></script>
+<script>
+/**
+ * Voice Visualizer - 语音可视化
+ * 根据真实音频数据跳动的语音条
+ */
+class VoiceVisualizer {
+    constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.animationId = null;
+        this.isActive = false;
+        this.isRecording = false;
+        this.audioContext = null;
+        this.analyser = null;
+        this.dataArray = null;
+        this.source = null;
+        this.currentAudio = null;
+        
+        // 配置参数
+        this.barCount = 32;
+        this.barWidth = 6;
+        this.barGap = 4;
+        this.baseHeight = 10;
+        
+        // 初始化画布
+        this.initCanvas();
+        
+        // 开始空闲动画
+        this.startIdleAnimation();
+        
+        // 监听窗口大小变化
+        window.addEventListener('resize', () => this.initCanvas());
+    }
+    
+    /**
+     * 初始化画布尺寸
+     */
+    initCanvas() {
+        const container = this.canvas.parentElement;
+        this.canvas.width = container.clientWidth;
+        this.canvas.height = container.clientHeight - 40; // 留出状态文字空间
+        this.centerY = this.canvas.height / 2;
+    }
+    
+    /**
+     * 空闲动画 - 温和的呼吸效果
+     */
+    startIdleAnimation() {
+        this.isActive = false;
+        if (this.animationId) {
+            cancelAnimationFrame(this.animationId);
+        }
+        
+        let time = 0;
+        
+        const animate = () => {
+            if (this.isActive) return;
+            
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            
+            const totalWidth = this.barCount * (this.barWidth + this.barGap) - this.barGap;
+            const startX = (this.canvas.width - totalWidth) / 2;
+            
+            for (let i = 0; i < this.barCount; i++) {
+                const x = startX + i * (this.barWidth + this.barGap);
+                
+                const phase = (i / this.barCount) * Math.PI * 2;
+                const breath = Math.sin(time * 0.03 + phase) * 0.3 + 0.7;
+                const barHeight = this.baseHeight + breath * 15;
+                
+                const y = this.centerY - barHeight / 2;
+                
+                const gradient = this.ctx.createLinearGradient(0, y, 0, y + barHeight);
+                gradient.addColorStop(0, '#718096');
+                gradient.addColorStop(0.5, '#4A5568');
+                gradient.addColorStop(1, '#718096');
+                
+                this.drawRoundedRect(x, y, this.barWidth, barHeight, 3, gradient);
+            }
+            
+            time++;
+            this.animationId = requestAnimationFrame(animate);
+        };
+        
+        animate();
+    }
+    
+    /**
+     * 麦克风输入可视化（实时）
+     */
+    startMicrophoneVisualization(analyser, dataArray) {
+        this.isActive = true;
+        this.analyser = analyser;
+        this.dataArray = dataArray;
+        
+        if (this.animationId) {
+            cancelAnimationFrame(this.animationId);
+        }
+        
+        const animate = () => {
+            if (!this.isActive) return;
+            
+            // 获取真实音频数据
+            this.analyser.getByteFrequencyData(this.dataArray);
+            
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            
+            const totalWidth = this.barCount * (this.barWidth + this.barGap) - this.barGap;
+            const startX = (this.canvas.width - totalWidth) / 2;
+            
+            for (let i = 0; i < this.barCount; i++) {
+                const x = startX + i * (this.barWidth + this.barGap);
+                
+                // 从音频数据获取强度
+                const dataIndex = Math.floor((i / this.barCount) * (this.dataArray.length / 2));
+                const intensity = this.dataArray[dataIndex] / 255;
+                
+                // 计算高度 - 根据真实音波
+                const barHeight = this.baseHeight + intensity * (this.canvas.height * 0.85);
+                const y = this.centerY - barHeight / 2;
+                
+                // 录音时使用绿色系
+                const hue = 140 + intensity * 40; // 绿色到青绿色
+                const saturation = 60 + intensity * 40;
+                const lightness = 35 + intensity * 25;
+                
+                const gradient = this.ctx.createLinearGradient(0, y, 0, y + barHeight);
+                gradient.addColorStop(0, `hsl(${hue}, ${saturation}%, ${lightness + 25}%)`);
+                gradient.addColorStop(0.5, `hsl(${hue}, ${saturation}%, ${lightness}%)`);
+                gradient.addColorStop(1, `hsl(${hue}, ${saturation}%, ${lightness + 25}%)`);
+                
+                this.drawRoundedRect(x, y, this.barWidth, barHeight, 3, gradient);
+            }
+            
+            this.animationId = requestAnimationFrame(animate);
+        };
+        
+        animate();
+    }
+    
+    /**
+     * 音频播放可视化
+     */
+    startPlaybackVisualization(audioElement) {
+        this.isActive = true;
+        this.currentAudio = audioElement;
+        
+        if (this.animationId) {
+            cancelAnimationFrame(this.animationId);
+        }
+        
+        // 创建音频分析器
+        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        this.analyser = this.audioContext.createAnalyser();
+        
+        const source = this.audioContext.createMediaElementSource(audioElement);
+        source.connect(this.analyser);
+        this.analyser.connect(this.audioContext.destination);
+        
+        this.analyser.fftSize = 128;
+        this.analyser.smoothingTimeConstant = 0.7;
+        
+        const bufferLength = this.analyser.frequencyBinCount;
+        this.dataArray = new Uint8Array(bufferLength);
+        
+        const animate = () => {
+            if (!this.isActive) return;
+            
+            this.analyser.getByteFrequencyData(this.dataArray);
+            
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            
+            const totalWidth = this.barCount * (this.barWidth + this.barGap) - this.barGap;
+            const startX = (this.canvas.width - totalWidth) / 2;
+            
+            for (let i = 0; i < this.barCount; i++) {
+                const x = startX + i * (this.barWidth + this.barGap);
+                
+                const dataIndex = Math.floor((i / this.barCount) * this.dataArray.length);
+                const intensity = this.dataArray[dataIndex] / 255;
+                
+                const barHeight = this.baseHeight + intensity * (this.canvas.height * 0.85);
+                const y = this.centerY - barHeight / 2;
+                
+                // 播放时使用蓝色系
+                const hue = 200 + (i / this.barCount) * 40 + intensity * 30;
+                const saturation = 50 + intensity * 50;
+                const lightness = 35 + intensity * 30;
+                
+                const gradient = this.ctx.createLinearGradient(0, y, 0, y + barHeight);
+                gradient.addColorStop(0, `hsl(${hue}, ${saturation}%, ${lightness + 25}%)`);
+                gradient.addColorStop(0.5, `hsl(${hue}, ${saturation}%, ${lightness}%)`);
+                gradient.addColorStop(1, `hsl(${hue}, ${saturation}%, ${lightness + 25}%)`);
+                
+                this.drawRoundedRect(x, y, this.barWidth, barHeight, 3, gradient);
+            }
+            
+            this.animationId = requestAnimationFrame(animate);
+        };
+        
+        animate();
+    }
+    
+    /**
+     * 绘制圆角矩形
+     */
+    drawRoundedRect(x, y, width, height, radius, fillStyle) {
+        this.ctx.beginPath();
+        this.ctx.moveTo(x + radius, y);
+        this.ctx.lineTo(x + width - radius, y);
+        this.ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        this.ctx.lineTo(x + width, y + height - radius);
+        this.ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        this.ctx.lineTo(x + radius, y + height);
+        this.ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        this.ctx.lineTo(x, y + radius);
+        this.ctx.quadraticCurveTo(x, y, x + radius, y);
+        this.ctx.closePath();
+        this.ctx.fillStyle = fillStyle;
+        this.ctx.fill();
+    }
+    
+    /**
+     * 停止可视化，回到空闲状态
+     */
+    stopVisualization() {
+        this.isActive = false;
+        this.isRecording = false;
+        if (this.animationId) {
+            cancelAnimationFrame(this.animationId);
+        }
+        
+        // 清理音频资源
+        if (this.source) {
+            try {
+                this.source.disconnect();
+            } catch (e) {}
+        }
+        if (this.audioContext) {
+            try {
+                this.audioContext.close();
+            } catch (e) {}
+        }
+        
+        this.audioContext = null;
+        this.analyser = null;
+        this.source = null;
+        
+        // 回到空闲动画
+        this.startIdleAnimation();
+    }
+}
+
+/**
+ * 页面入场动画控制器
+ */
+class EntranceAnimation {
+    constructor() {
+        this.header = document.getElementById('negaHeader');
+        this.main = document.getElementById('negaMain');
+        this.footer = document.getElementById('negaFooter');
+        this.letters = document.querySelectorAll('.logo-letter');
+    }
+    
+    /**
+     * 播放入场动画
+     */
+    async play() {
+        // 初始状态 - 所有元素隐藏
+        this.letters.forEach(letter => {
+            letter.style.opacity = '0';
+            letter.style.transform = 'translateX(-100px)';
+        });
+        
+        this.main.style.opacity = '0';
+        this.main.style.transform = 'translateY(30px)';
+        
+        this.footer.style.opacity = '0';
+        this.footer.style.transform = 'translateY(30px)';
+        
+        // 等待一小段时间确保样式应用
+        await this.delay(100);
+        
+        // 字母逐个从左侧滑入
+        const letterPromises = Array.from(this.letters).map((letter, index) => {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    letter.style.transition = 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    letter.style.opacity = '1';
+                    letter.style.transform = 'translateX(0)';
+                    setTimeout(resolve, 600);
+                }, index * 100);
+            });
+        });
+        
+        await Promise.all(letterPromises);
+        
+        // 中央区域淡入
+        await this.delay(200);
+        this.main.style.transition = 'all 0.8s ease-out';
+        this.main.style.opacity = '1';
+        this.main.style.transform = 'translateY(0)';
+        
+        await this.delay(600);
+        
+        // 底部标语淡入
+        this.footer.style.transition = 'all 0.8s ease-out';
+        this.footer.style.opacity = '1';
+        this.footer.style.transform = 'translateY(0)';
+        
+        await this.delay(800);
+    }
+    
+    delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+}
+
+/**
+ * 开场白管理器 - 整合后端TTS
+ */
+class GreetingManager {
+    constructor(visualizer, sessionId) {
+        this.visualizer = visualizer;
+        this.sessionId = sessionId;
+        this.greetingText = "I am W-NEGA, a West Coast Native English Grammar Assistant. Let's practice some English!";
+    }
+    
+    /**
+     * 播放开场白
+     */
+    async playGreeting() {
+        try {
+            // 调用后端API获取开场白音频
+            const response = await fetch('/api/sessions/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCsrfToken(),
+                }
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to create session');
+            }
+            
+            const data = await response.json();
+            
+            // 更新session ID
+            if (data.session) {
+                this.sessionId = data.session.session_id;
+                if (window.VoiceChatManager) {
+                    window.VoiceChatManager.initialize(this.sessionId);
+                }
+            }
+            
+            // 播放开场白音频
+            if (data.greeting && data.greeting.audio_url) {
+                await this.playAudio(data.greeting.audio_url);
+            } else {
+                // 备用：使用浏览器语音合成
+                await this.playWithSpeechSynthesis();
+            }
+            
+            return this.sessionId;
+            
+        } catch (error) {
+            console.error('开场白播放失败:', error);
+            // 备用方案
+            await this.playWithSpeechSynthesis();
+            return this.sessionId;
+        }
+    }
+    
+    /**
+     * 播放音频
+     */
+    async playAudio(audioUrl) {
+        return new Promise((resolve) => {
+            const audio = new Audio(audioUrl);
+            
+            // 连接可视化
+            this.visualizer.startPlaybackVisualization(audio);
+            
+            audio.addEventListener('ended', () => {
+                this.visualizer.stopVisualization();
+                resolve();
+            }, { once: true });
+            
+            audio.addEventListener('error', () => {
+                this.visualizer.stopVisualization();
+                resolve();
+            }, { once: true });
+            
+            audio.play().catch(() => resolve());
+        });
+    }
+    
+    /**
+     * 备用：使用浏览器语音合成
+     */
+    playWithSpeechSynthesis() {
+        return new Promise((resolve) => {
+            if (!window.speechSynthesis) {
+                resolve();
+                return;
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(this.greetingText);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            
+            // 模拟可视化
+            this.simulateSpeechVisualization();
+            
+            utterance.onend = () => {
+                this.visualizer.stopVisualization();
+                resolve();
+            };
+            
+            utterance.onerror = () => {
+                this.visualizer.stopVisualization();
+                resolve();
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        });
+    }
+    
+    /**
+     * 模拟语音可视化
+     */
+    simulateSpeechVisualization() {
+        this.visualizer.isActive = true;
+        
+        let time = 0;
+        const bufferLength = 64;
+        
+        const animate = () => {
+            if (!this.visualizer.isActive) return;
+            
+            // 生成类似语音的波形
+            const dataArray = new Uint8Array(bufferLength);
+            for (let i = 0; i < bufferLength; i++) {
+                const t = time * 0.1;
+                const freq1 = Math.sin(t + i * 0.2) * 0.5 + 0.5;
+                const freq2 = Math.sin(t * 1.5 + i * 0.3) * 0.3 + 0.7;
+                const envelope = Math.sin(t * 0.3) * 0.3 + 0.7;
+                dataArray[i] = (freq1 * freq2) * envelope * 255 * 0.8;
+            }
+            
+            // 渲染
+            this.visualizer.ctx.clearRect(0, 0, this.visualizer.canvas.width, this.visualizer.canvas.height);
+            
+            const totalWidth = this.visualizer.barCount * (this.visualizer.barWidth + this.visualizer.barGap) - this.visualizer.barGap;
+            const startX = (this.visualizer.canvas.width - totalWidth) / 2;
+            
+            for (let i = 0; i < this.visualizer.barCount; i++) {
+                const x = startX + i * (this.visualizer.barWidth + this.visualizer.barGap);
+                const dataIndex = Math.floor((i / this.visualizer.barCount) * bufferLength);
+                const intensity = dataArray[dataIndex] / 255;
+                
+                const barHeight = this.visualizer.baseHeight + intensity * (this.visualizer.canvas.height * 0.85);
+                const y = this.visualizer.centerY - barHeight / 2;
+                
+                const hue = 200 + (i / this.visualizer.barCount) * 40 + intensity * 30;
+                const gradient = this.visualizer.ctx.createLinearGradient(0, y, 0, y + barHeight);
+                gradient.addColorStop(0, `hsl(${hue}, 70%, ${35 + intensity * 30 + 20}%)`);
+                gradient.addColorStop(0.5, `hsl(${hue}, 70%, ${35 + intensity * 30}%)`);
+                gradient.addColorStop(1, `hsl(${hue}, 70%, ${35 + intensity * 30 + 20}%)`);
+                
+                this.visualizer.drawRoundedRect(x, y, this.visualizer.barWidth, barHeight, 3, gradient);
+            }
+            
+            time++;
+            requestAnimationFrame(animate);
+        };
+        
+        animate();
+    }
+    
+    getCsrfToken() {
+        const name = 'csrftoken';
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+}
+
+/**
+ * UI状态管理
+ */
+class UIStateManager {
+    constructor() {
+        this.statusEl = document.getElementById('voiceStatus');
+        this.statusText = this.statusEl.querySelector('.status-text');
+        this.loadingIndicator = this.statusEl.querySelector('.loading-indicator');
+        this.errorToast = document.getElementById('errorToast');
+        
+        this.setupEventListeners();
+    }
+    
+    setupEventListeners() {
+        // 录音状态变化
+        document.addEventListener('recordingStateChange', (e) => {
+            const { isRecording } = e.detail;
+            if (isRecording) {
+                this.statusText.textContent = '正在录音... (按空格结束)';
+                this.statusEl.classList.add('recording');
+            } else {
+                this.statusText.textContent = '按空格键开始说话';
+                this.statusEl.classList.remove('recording');
+            }
+        });
+        
+        // 加载状态变化
+        document.addEventListener('loadingStateChange', (e) => {
+            const { isLoading } = e.detail;
+            if (isLoading) {
+                this.loadingIndicator.classList.remove('hidden');
+                this.statusText.classList.add('hidden');
+            } else {
+                this.loadingIndicator.classList.add('hidden');
+                this.statusText.classList.remove('hidden');
+            }
+        });
+        
+        // 错误提示
+        document.addEventListener('voiceChatError', (e) => {
+            this.showError(e.detail.message);
+        });
+    }
+    
+    showError(message) {
+        this.errorToast.textContent = message;
+        this.errorToast.classList.add('show');
+        setTimeout(() => {
+            this.errorToast.classList.remove('show');
+        }, 3000);
+    }
+}
+
+// ============ 初始化 ============
+document.addEventListener('DOMContentLoaded', async () => {
+    // 初始化可视化器
+    const visualizer = new VoiceVisualizer('voiceCanvas');
+    window.voiceVisualizer = visualizer;
+    
+    // 将可视化器设置到VoiceChatManager
+    if (window.VoiceChatManager) {
+        window.VoiceChatManager.setVisualizer(visualizer);
+    }
+    
+    // 初始化UI状态管理
+    new UIStateManager();
+    
+    // 播放入场动画
+    const entrance = new EntranceAnimation();
+    await entrance.play();
+    
+    // 播放开场白并创建会话
+    const greetingManager = new GreetingManager(visualizer, null);
+    const sessionId = await greetingManager.playGreeting();
+    
+    console.log('[App] Session initialized:', sessionId);
+});
+</script>
+
+<style>
+/* 导航按钮 - 极简设计 */
+.nav-trigger {
+    position: fixed;
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 50%;
+    z-index: 90;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 20px;
+    color: rgba(0, 0, 0, 0.5);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.nav-trigger:hover {
+    background: rgba(255, 255, 255, 0.95);
+    color: rgba(0, 0, 0, 0.85);
+    border-color: rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    transform: scale(1.1);
+}
+
+.nav-trigger-left {
+    left: 40px;
+    bottom: 40px;
+}
+
+.nav-trigger-right {
+    right: 40px;
+    bottom: 40px;
+}
+
+.nav-trigger-left:hover {
+    transform: scale(1.1) translateX(-3px);
+}
+
+.nav-trigger-right:hover {
+    transform: scale(1.1) translateX(3px);
+}
+
+/* 状态指示器样式 */
+.voice-status {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    color: #4A5568;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.voice-status.recording .status-text {
+    color: #38A169;
+    animation: pulse 1.5s infinite;
+}
+
+.loading-indicator {
+    color: #1565C0;
+}
+
+.loading-indicator::after {
+    content: '';
+    animation: loadingDots 1.5s infinite;
+}
+
+@keyframes loadingDots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* 错误提示 */
+.error-toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #FC8181;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 1000;
+}
+
+.error-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+/* 语音可视化容器 */
+.nega-voice-visualizer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#voiceCanvas {
+    flex: 1;
+    width: 100%;
+}
+</style>
+{% endblock %}

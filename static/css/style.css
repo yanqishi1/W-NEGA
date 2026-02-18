@@ -1,0 +1,1020 @@
+/**
+ * W-NEGA - West Coast English Grammar Assistant
+ * Design System Styles
+ */
+
+/* ==================== CSS Variables ==================== */
+:root {
+    /* Primary Colors */
+    --color-primary: #1565C0;
+    --color-accent: #FF6F00;
+
+    /* Background Colors */
+    --color-bg-primary: #E3F2FD;
+    --color-bg-secondary: #F5F5F5;
+
+    /* Text Colors */
+    --color-text-primary: #212121;
+    --color-text-secondary: #757575;
+
+    /* Border/Neutral */
+    --color-border: #E4E4E7;
+
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+
+    /* Border Radius */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 100px;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-primary: #FFFFFF;
+        --color-accent: #000000;
+        --color-bg-primary: #FFFFFF;
+        --color-bg-secondary: #F5F5F5;
+        --color-text-primary: #000000;
+        --color-text-secondary: #666666;
+        --color-border: #E0E0E0;
+    }
+}
+
+/* ==================== Reset & Base ==================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    line-height: 1.6;
+    color: var(--color-text-primary);
+    background: #C8DFF0;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+input, textarea {
+    font-family: inherit;
+}
+
+/* ==================== NEGA TV Screen ==================== */
+.nega-tv-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #C8DFF0 0%, #D6E8F5 30%, #D6E8F5 70%, #C8DFF0 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+/* 电视屏幕边框效果 */
+.nega-tv-screen::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 16px solid #1a1a1a;
+    pointer-events: none;
+    z-index: 100;
+    box-shadow: 
+        inset 0 0 80px rgba(0,0,0,0.15),
+        inset 0 0 20px rgba(0,0,0,0.1);
+}
+
+@media (min-width: 768px) {
+    .nega-tv-screen::before {
+        border-width: 24px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .nega-tv-screen::before {
+        border-width: 32px;
+    }
+}
+
+/* 电视屏幕扫描线效果 */
+.nega-tv-screen::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.02) 2px,
+        rgba(0,0,0,0.02) 4px
+    );
+    pointer-events: none;
+    z-index: 50;
+}
+
+/* 顶部 NEGA 标题 */
+.nega-header {
+    padding-top: 80px;
+    text-align: center;
+    z-index: 5;
+    opacity: 1;
+}
+
+@media (min-width: 768px) {
+    .nega-header {
+        padding-top: 100px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .nega-header {
+        padding-top: 120px;
+    }
+}
+
+.nega-title {
+    font-size: 56px;
+    font-weight: 900;
+    color: #0d0d0d;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 0;
+    text-shadow: 
+        0 2px 4px rgba(0,0,0,0.1),
+        0 4px 8px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (min-width: 768px) {
+    .nega-title {
+        font-size: 80px;
+        letter-spacing: 4px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .nega-title {
+        font-size: 100px;
+        letter-spacing: 6px;
+    }
+}
+
+/* Logo 字母动画样式 */
+.logo-letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateX(-100px);
+    will-change: transform, opacity;
+}
+
+/* 中央语音可视化区域 */
+.nega-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 40px;
+    z-index: 5;
+    opacity: 0;
+    transform: translateY(30px);
+    will-change: transform, opacity;
+}
+
+@media (min-width: 768px) {
+    .nega-main {
+        padding: 30px 80px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .nega-main {
+        padding: 40px 120px;
+    }
+}
+
+.nega-voice-visualizer {
+    width: 100%;
+    max-width: 600px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 16px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+}
+
+@media (min-width: 768px) {
+    .nega-voice-visualizer {
+        height: 150px;
+        max-width: 700px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .nega-voice-visualizer {
+        height: 180px;
+        max-width: 800px;
+    }
+}
+
+#voiceCanvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* 底部双语标语 */
+.nega-footer {
+    padding: 40px 30px 100px;
+    text-align: center;
+    z-index: 5;
+    opacity: 0;
+    transform: translateY(30px);
+    will-change: transform, opacity;
+}
+
+@media (min-width: 768px) {
+    .nega-footer {
+        padding: 50px 40px 120px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .nega-footer {
+        padding: 60px 40px 140px;
+    }
+}
+
+.nega-tagline {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.nega-tagline-en {
+    font-size: 16px;
+    font-weight: 500;
+    color: #1a1a1a;
+    letter-spacing: 1px;
+}
+
+@media (min-width: 768px) {
+    .nega-tagline-en {
+        font-size: 20px;
+        letter-spacing: 1.5px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .nega-tagline-en {
+        font-size: 24px;
+        letter-spacing: 2px;
+    }
+}
+
+.nega-highlight {
+    font-weight: 800;
+    font-size: 1.15em;
+}
+
+.nega-tagline-cn {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a1a;
+    letter-spacing: 2px;
+}
+
+@media (min-width: 768px) {
+    .nega-tagline-cn {
+        font-size: 22px;
+        letter-spacing: 3px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .nega-tagline-cn {
+        font-size: 26px;
+        letter-spacing: 4px;
+    }
+}
+
+/* ==================== Layout ==================== */
+.container {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg);
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== Header ==================== */
+.header {
+    background: var(--color-bg-primary);
+    padding: var(--spacing-md) var(--spacing-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-lg);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.header-logo {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.header-nav {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: center;
+}
+
+.nav-link {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--color-primary);
+}
+
+.nav-link.active {
+    font-weight: 600;
+}
+
+.user-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--color-primary);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 18px;
+}
+
+/* ==================== Welcome Screen ==================== */
+.welcome-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    padding: var(--spacing-xl);
+}
+
+.welcome-logo {
+    font-size: 72px;
+    font-weight: 700;
+    color: #000000;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .welcome-logo {
+        font-size: 128px;
+        letter-spacing: 8px;
+    }
+}
+
+.welcome-tagline {
+    font-size: 16px;
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
+.loading-bar {
+    width: 200px;
+    height: 4px;
+    background: var(--color-border);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+@media (min-width: 768px) {
+    .loading-bar {
+        width: 400px;
+        height: 6px;
+    }
+}
+
+.loading-progress {
+    height: 100%;
+    background: var(--color-primary);
+    width: 60%;
+    border-radius: inherit;
+    animation: loading 2s ease-in-out infinite;
+}
+
+@keyframes loading {
+    0%, 100% { width: 40%; }
+    50% { width: 80%; }
+}
+
+.start-btn {
+    background: var(--color-accent);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 16px 40px;
+    border-radius: var(--radius-full);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 111, 0, 0.3);
+}
+
+.bilingual-text {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+.bilingual-text p {
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    text-align: center;
+}
+
+/* ==================== Chat Screen ==================== */
+.chat-screen {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.chat-header {
+    background: var(--color-bg-primary);
+    padding: var(--spacing-md) var(--spacing-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Desktop Split Layout */
+@media (min-width: 1024px) {
+    .chat-main {
+        flex-direction: row;
+    }
+
+    .chat-left-panel {
+        width: 400px;
+        background: #F8F9FA;
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .chat-right-panel {
+        flex: 1;
+        padding: 48px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .waveform-card {
+        width: 100%;
+        height: 180px;
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .controls-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--color-text-primary);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .record-btn {
+        width: 100px;
+        height: 100px;
+        background: var(--color-accent);
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .record-icon {
+        width: 32px;
+        height: 32px;
+        background: #FFFFFF;
+        border-radius: 50%;
+    }
+
+    .recording-pulse {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50px;
+        border: 3px solid var(--color-accent);
+        animation: pulse 1.5s ease-out infinite;
+    }
+
+    .action-btns {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+/* Mobile Layout */
+@media (max-width: 1023px) {
+    .chat-content {
+        flex: 1;
+        padding: var(--spacing-lg);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-lg);
+    }
+
+    .waveform-card {
+        width: 100%;
+        height: 120px;
+        background: #F5F5F5;
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chat-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md);
+    }
+
+    .chat-bottom-bar {
+        background: var(--color-bg-secondary);
+        padding: var(--spacing-lg);
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md);
+        align-items: center;
+    }
+
+    .record-btn {
+        width: 80px;
+        height: 80px;
+        background: var(--color-accent);
+        border-radius: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .record-icon {
+        width: 24px;
+        height: 24px;
+        background: #FFFFFF;
+        border-radius: 50%;
+    }
+
+    .recording-pulse {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 40px;
+        border: 3px solid var(--color-accent);
+        animation: pulse 1.5s ease-out infinite;
+    }
+
+    .action-row {
+        width: 100%;
+        display: flex;
+        gap: var(--spacing-sm);
+        justify-content: space-between;
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.4);
+        opacity: 0;
+    }
+}
+
+/* ==================== Chat Messages ==================== */
+.message {
+    display: flex;
+    width: 100%;
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.message.ai {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 80%;
+    padding: var(--spacing-md);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.message.user .message-bubble {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    border-bottom-right-radius: 4px;
+}
+
+.message.ai .message-bubble {
+    background: #F5F5F5;
+    color: var(--color-text-primary);
+    border-bottom-left-radius: 4px;
+}
+
+.message-content {
+    font-size: 15px;
+}
+
+.message-translation {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.message.ai .message-translation {
+    color: var(--color-text-secondary);
+}
+
+/* ==================== Grammar Tips ==================== */
+.grammar-card {
+    background: #FFF3E0;
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.grammar-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #E65100;
+}
+
+.grammar-content {
+    font-size: 14px;
+    color: #E65100;
+}
+
+/* ==================== Action Buttons ==================== */
+.action-btn {
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.action-btn.primary {
+    background: var(--color-primary);
+    color: #FFFFFF;
+}
+
+.action-btn.secondary {
+    background: #FFFFFF;
+    color: var(--color-primary);
+}
+
+.action-btn.danger {
+    background: #FFEBEE;
+    color: #D32F2F;
+}
+
+.action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.action-btn-icon {
+    margin-right: var(--spacing-sm);
+}
+
+/* ==================== History Screen ==================== */
+.history-screen {
+    padding: var(--spacing-xl);
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.history-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.back-btn {
+    width: 40px;
+    height: 40px;
+    background: var(--color-primary);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.session-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.session-card {
+    background: #F5F5F5;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.session-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.session-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.session-time {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.session-duration {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
+.session-description {
+    font-size: 15px;
+    color: var(--color-text-secondary);
+}
+
+.session-meta {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+/* ==================== Settings Screen ==================== */
+.settings-screen {
+    padding: var(--spacing-xl);
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.settings-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 48px;
+}
+
+@media (min-width: 1024px) {
+    .settings-content {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 24px;
+}
+
+.section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.settings-card {
+    background: #F5F5F5;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.settings-label {
+    font-size: 16px;
+    color: var(--color-text-primary);
+}
+
+.settings-value {
+    font-size: 14px;
+    color: var(--color-primary);
+    font-weight: 500;
+}
+
+.settings-arrow {
+    color: var(--color-text-secondary);
+    font-size: 20px;
+}
+
+.logout-btn {
+    background: #FFEBEE;
+    color: #D32F2F;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 14px 32px;
+    border-radius: var(--radius-lg);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logout-btn:hover {
+    background: #FFCDD2;
+}
+
+/* ==================== Responsive ==================== */
+@media (max-width: 640px) {
+    .container {
+        padding: 0 var(--spacing-md);
+    }
+
+    .header {
+        padding: var(--spacing-md);
+    }
+
+    .header-nav {
+        display: none;
+    }
+
+    .welcome-screen {
+        padding: var(--spacing-lg);
+    }
+
+    .history-screen,
+    .settings-screen {
+        padding: var(--spacing-lg);
+    }
+
+    .action-btn {
+        font-size: 14px;
+        padding: 10px 16px;
+    }
+
+    .message-bubble {
+        max-width: 90%;
+    }
+}
+
+/* ==================== Utility ==================== */
+.hidden {
+    display: none !important;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.flex-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.waveform-container {
+    width: 100%;
+    height: 100%;
+}
+
+.waveform-placeholder {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+/* ==================== Animations ==================== */
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

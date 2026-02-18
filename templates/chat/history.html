@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="history-screen page">
+    <div class="history-header">
+        <a href="/chat/" class="back-btn">&lt;</a>
+        <h1 class="history-title">Conversation History</h1>
+        <div class="user-icon">U</div>
+    </div>
+
+    <div class="session-list" id="sessionList">
+        <!-- Session cards will be dynamically inserted here -->
+        <div class="session-card">
+            <div class="session-header">
+                <span class="session-time">Today - 14:30</span>
+                <span class="session-duration">12 min</span>
+            </div>
+            <p class="session-description">Practiced greetings and casual introductions with West Coast expressions</p>
+            <p class="session-meta">8 messages | 5 grammar corrections</p>
+        </div>
+
+        <div class="session-card">
+            <div class="session-header">
+                <span class="session-time">Yesterday - 19:45</span>
+                <span class="session-duration">18 min</span>
+            </div>
+            <p class="session-description">Deep dive into West Coast slang expressions and idioms</p>
+            <p class="session-meta">15 messages | 3 new phrases learned</p>
+        </div>
+
+        <div class="session-card">
+            <div class="session-header">
+                <span class="session-time">Feb 16 - 10:20</span>
+                <span class="session-duration">25 min</span>
+            </div>
+            <p class="session-description">Grammar correction practice focusing on past tense and prepositions</p>
+            <p class="session-meta">22 messages | 12 grammar corrections</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/history.js' %}"></script>
+{% endblock %}
